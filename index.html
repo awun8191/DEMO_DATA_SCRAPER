@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Data Scraper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f6f5f4;
+      --surface: #ffffff;
+      --border: #e6e4e2;
+      --text-primary: #1c1b1a;
+      --text-secondary: #7a7672;
+      --text-placeholder: #b0aba6;
+      --accent: #4a6fa5;
+      --accent-hover: #3d5f8f;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 64px 24px 48px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      margin-bottom: 32px;
+    }
+
+    .search-wrapper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 40px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 200ms ease-out;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-btn {
+      padding: 10px 20px;
+      font-size: 0.9375rem;
+      font-family: inherit;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 160ms ease-out, background 200ms ease-out;
+      white-space: nowrap;
+    }
+
+    .search-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .search-btn:hover {
+        background: var(--accent-hover);
+      }
+    }
+
+    .search-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: cardIn 300ms ease-out both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0ms; }
+    .card:nth-child(2) { animation-delay: 50ms; }
+    .card:nth-child(3) { animation-delay: 100ms; }
+    .card:nth-child(4) { animation-delay: 150ms; }
+    .card:nth-child(5) { animation-delay: 200ms; }
+    .card:nth-child(6) { animation-delay: 250ms; }
+    .card:nth-child(7) { animation-delay: 300ms; }
+    .card:nth-child(8) { animation-delay: 350ms; }
+    .card:nth-child(9) { animation-delay: 400ms; }
+    .card:nth-child(10) { animation-delay: 450ms; }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+      background: #faf9f8;
+      padding: 16px;
+    }
+
+    .card-body {
+      padding: 12px 14px 14px;
+    }
+
+    .card-title {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-secondary);
+      grid-column: 1 / -1;
+    }
+
+    .empty-state h2 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 0.875rem;
+    }
+
+    .error-state {
+      text-align: center;
+      padding: 24px;
+      color: #b33a2e;
+      font-size: 0.875rem;
+      grid-column: 1 / -1;
+      background: #fef2f0;
+      border-radius: var(--radius);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 48px;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      grid-column: 1 / -1;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 600ms linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card {
+        animation: none;
+        opacity: 1;
+      }
+      .spinner {
+        animation: none;
+        opacity: 0.5;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .page {
+        padding: 32px 16px 24px;
+      }
+      .results {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Demo Data Scraper</h1>
+    <p class="subtitle">Search a product and get demo images and titles.</p>
+
+    <div class="search-wrapper">
+      <input
+        type="text"
+        class="search-input"
+        id="searchInput"
+        placeholder="shoes, bags, laptops, phones..."
+        autofocus
+      />
+      <button class="search-btn" id="searchBtn">Search</button>
+    </div>
+
+    <div class="results" id="results">
+      <div class="empty-state">
+        <h2>Type something to start</h2>
+        <p>Results will appear here as product cards.</p>
+      </div>
+    </div>
+
+    <footer>Built by Nasir</footer>
+  </div>
+
+  <script>
+    const input = document.getElementById('searchInput');
+    const btn = document.getElementById('searchBtn');
+    const results = document.getElementById('results');
+
+    btn.addEventListener('click', search);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') search();
+    });
+
+    async function search() {
+      const q = input.value.trim();
+      if (!q) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Searching';
+      results.innerHTML = '<div class="loading"><div class="spinner"></div>One moment...</div>';
+
+      try {
+        const res = await fetch(`http://localhost:8000/scrap/?q=${encodeURIComponent(q)}`);
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+          results.innerHTML = '<div class="empty-state"><h2>No results found</h2><p>Try a different search term.</p></div>';
+          return;
+        }
+
+        results.innerHTML = data.map((item, i) => `
+          <div class="card" style="animation-delay:${i * 50}ms">
+            <img
+              class="card-img"
+              src="${item.image_url}"
+              alt="${item.title}"
+              loading="lazy"
+              onerror="this.parentElement.style.display='none'"
+            />
+            <div class="card-body">
+              <div class="card-title">${item.title}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        results.innerHTML = `<div class="error-state">Could not reach the API. Make sure the server is running on port 8000.</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Search';
+      }
+    }
+  </script>
+</body>
+</html>
