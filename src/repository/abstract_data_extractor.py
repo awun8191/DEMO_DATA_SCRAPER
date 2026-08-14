@@ -1,6 +1,9 @@
 from abc import ABC, abstractmethod
 from typing import List, Any
-from data_model.output_body import DataOutput
+try:
+    from data_model.output_body import DataOutput
+except ImportError:
+    from src.data_model.output_body import DataOutput
 
 
 class AbstractDataExtractor(ABC):
